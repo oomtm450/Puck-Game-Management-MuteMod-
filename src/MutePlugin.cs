@@ -149,6 +149,20 @@ public class PlayerMutePlugin : IPuckPlugin
         return HasAdminLevel(steamId);
     }
 
+    // One-line breakdown of every admin source, written to the server log when a command is refused.
+    public static string DescribePermissions(ulong steamId)
+    {
+        var adminManager = NetworkBehaviourSingleton<ServerManager>.Instance?.AdminManager;
+        string gameList = adminManager == null ? "unavailable" : adminManager.IsSteamIdAdmin(steamId.ToString()).ToString();
+
+        return "steamId=" + steamId +
+            " gameAdminList=" + gameList +
+            " legacyAdminList=" + ServerAdminIds.Contains(steamId) + " (" + ServerAdminIds.Count + " loaded)" +
+            " adminLevelAboveZero=" + HasAdminLevel(steamId) +
+            " mod=" + IsMod(steamId) +
+            " leagueStaff=" + IsLeagueStaff(steamId);
+    }
+
     private static bool HasAdminLevel(ulong steamId)
     {
         var nm = NetworkManager.Singleton;

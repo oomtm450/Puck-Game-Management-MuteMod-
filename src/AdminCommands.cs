@@ -489,6 +489,7 @@ public static class ChatServerPatch
         // Permission checks
         if (!isAdmin && !isMod && !isLeagueStaff)
         {
+            Debug.Log("[MuteMod] Refused " + cmd + ": " + PlayerMutePlugin.DescribePermissions(senderSteam));
             SendPrivate(ui, clientId, WHITE + B + "You don't have permission." + EB + EC);
             return false;
         }
