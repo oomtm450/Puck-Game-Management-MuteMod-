@@ -314,6 +314,7 @@ public static class ChatServerPatch
 
             if (!adminCmd) return true;
 
+            Debug.Log("[MuteMod] Command " + cmd + " received from " + senderSteam);
             return HandleAdminCommand(__instance, player, clientId, senderSteam, cmd, arg1, arg2);
         }
         catch (Exception e)
