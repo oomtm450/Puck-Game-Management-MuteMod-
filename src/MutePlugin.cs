@@ -142,7 +142,25 @@ public class PlayerMutePlugin : IPuckPlugin
         }
 
         // Fallback to locally loaded IDs
-        return ServerAdminIds.Contains(steamId);
+        if (ServerAdminIds.Contains(steamId)) return true;
+
+        // The base game also treats any player whose AdminLevel is above 0 as an admin, even when
+        // they are not in admin_steam_ids.json. Mirror that so vanilla and MuteMod admins match.
+        return HasAdminLevel(steamId);
+    }
+
+    private static bool HasAdminLevel(ulong steamId)
+    {
+        var nm = NetworkManager.Singleton;
+        if (nm == null) return false;
+
+        foreach (var cc in nm.ConnectedClientsList)
+        {
+            var p = cc.PlayerObject?.GetComponent<Player>();
+            if (p == null || PlayerHelpers.GetSteamIdFromPlayer(p) != steamId) continue;
+            return p.AdminLevel != null && p.AdminLevel.Value > 0;
+        }
+        return false;
     }
 
     public static bool IsMod(ulong steamId)
